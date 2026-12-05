@@ -190,7 +190,7 @@ namespace SmallEarthTech.AntPlus.DeviceProfiles
             }
         }
 
-        private readonly SortedList<byte, string> hintPages = new SortedList<byte, string>();
+        private readonly SortedList<byte, string> hintPages = new();
         private void ParseHint(byte[] dataPage)
         {
             if (!hintPages.ContainsKey(dataPage[0]))
@@ -202,7 +202,7 @@ namespace SmallEarthTech.AntPlus.DeviceProfiles
 
         private string ParseId(byte[] dataPage)
         {
-            StringBuilder stringBuilder = new StringBuilder();
+            StringBuilder stringBuilder = new();
 
             stringBuilder.Append((char)((dataPage[1] >> 2) + 0x20));
             stringBuilder.Append((char)((Utils.RotateLeft(BitConverter.ToUInt16(dataPage, 1), 4) & 0x3F) + 0x20));
@@ -250,7 +250,7 @@ namespace SmallEarthTech.AntPlus.DeviceProfiles
         {
             _logger.LogMethodEntry();
             authRequested = true;
-            Random random = new Random();
+            Random random = new();
             byte[] nonce = new byte[2];
             random.NextBytes(nonce);
             byte[] msg = { (byte)DataPage.AuthenticationPage, 0xFF };
@@ -288,7 +288,7 @@ namespace SmallEarthTech.AntPlus.DeviceProfiles
         {
             _logger.LogMethodEntry();
             programmingGeocache = true;
-            List<byte[]> messages = new List<byte[]>();
+            List<byte[]> messages = new();
 
             // get the previous total number of pages programmed
             int previousPagesProgrammed = TotalPagesProgrammed ?? 0;

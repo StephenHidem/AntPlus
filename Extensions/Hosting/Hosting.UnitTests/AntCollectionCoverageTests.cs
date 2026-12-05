@@ -225,16 +225,12 @@ public sealed class AntCollectionCoverageTests
         Assert.Empty(collection);
     }
 
-    public sealed class TestAntDevice : AntDevice
+    public sealed class TestAntDevice(ChannelId channelId, IAntChannel channel, ILogger<AntCollectionCoverageTests.TestAntDevice> logger,
+        TimeoutOptions? options) : AntDevice(channelId, channel, logger, options)
     {
         public override int ChannelCount => 8192;
         public override Stream? DeviceImageStream => null;
         public List<byte[]> ReceivedPages { get; } = [];
-
-        public TestAntDevice(ChannelId channelId, IAntChannel channel, ILogger<TestAntDevice> logger,
-            TimeoutOptions? options) : base(channelId, channel, logger, options)
-        {
-        }
 
         public override void Parse(byte[] dataPage)
         {

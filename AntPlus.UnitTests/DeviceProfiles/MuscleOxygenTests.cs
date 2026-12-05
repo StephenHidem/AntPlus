@@ -146,5 +146,24 @@ namespace AntPlus.UnitTests.DeviceProfiles
             // Assert
             Assert.Equal(MessagingReturnCode.Pass, result);
         }
+        [Fact]
+        public void Parse_RepeatedEventCount_IgnoresPayloadUntilNextMeasurement()
+        {
+            _muscleOxygen.Parse([1, 1, 0, 0, 0xD0, 0x07, 0, 0]);
+            var initial = _muscleOxygen.TotalHemoglobinConcentration;
+            _muscleOxygen.Parse([1, 1, 1, 0x07, 0xB8, 0x0B, 0, 0]);
+
+            Assert.Equal(MeasurementStatus.Valid, _muscleOxygen.TotalHemoglobinConcentration.Status);
+            Assert.Equal(20, _muscleOxygen.TotalHemoglobinConcentration.Concentration);
+            Assert.Equal(initial.Concentration, _muscleOxygen.TotalHemoglobinConcentration.Concentration);
+            Assert.False(_muscleOxygen.UtcTimeRequired);
+
+            _muscleOxygen.Parse([1, 2, 1, 0x07, 0xB8, 0x0B, 0, 0]);
+
+            Assert.True(_muscleOxygen.UtcTimeRequired);
+            Assert.True(_muscleOxygen.SupportsAntFs);
+            Assert.Equal(MeasurementInterval.OneSecond, _muscleOxygen.Interval);
+            Assert.Equal(30, _muscleOxygen.TotalHemoglobinConcentration.Concentration);
+        }
     }
 }

@@ -188,5 +188,24 @@ namespace AntPlus.UnitTests.DeviceProfiles.AssetTracker
                     It.IsAny<Func<It.IsAnyType, Exception, string>>()),
                 Times.Once);
         }
+        [Fact]
+        public void Parse_RepeatedAssetIndex_ReusesTrackedAssetAndRequestsIdentifiersOnce()
+        {
+            _mockAntChannel.Setup(ac => ac.SendExtAcknowledgedDataAsync(
+                It.IsAny<ChannelId>(), It.IsAny<byte[]>(), It.IsAny<uint>()))
+                .ReturnsAsync(MessagingReturnCode.Pass);
+            byte[] location = [1, 0x21, 12, 0, 64, 0x08, 0, 0];
+
+            _tracker.Parse(location);
+            Asset original = _tracker.Assets[0];
+            _tracker.Parse([1, 0x01, 34, 0, 128, 0x20, 0, 0]);
+
+            Assert.Single(_tracker.Assets);
+            Assert.Same(original, _tracker.Assets[0]);
+            Assert.Equal(34, original.Distance);
+            Assert.Equal(Asset.AssetStatus.CommunicationLost, original.Status);
+            _mockAntChannel.Verify(ac => ac.SendExtAcknowledgedDataAsync(
+                It.IsAny<ChannelId>(), It.IsAny<byte[]>(), It.IsAny<uint>()), Times.Once);
+        }
     }
 }

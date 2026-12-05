@@ -284,5 +284,16 @@ namespace AntPlus.UnitTests.DeviceProfiles
             // Assert
             Assert.Equal(MessagingReturnCode.Pass, result);
         }
+        [Fact]
+        public void Parse_HeartbeatCountersRollover_UpdatesRateAndRRInterval()
+        {
+            _heartRate.Parse([0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 70]);
+
+            _heartRate.Parse([0, 0, 0, 0, 0xFF, 0x03, 0, 71]);
+
+            Assert.Equal((byte)71, _heartRate.HeartRateData.ComputedHeartRate);
+            Assert.Equal(1000, _heartRate.HeartRateData.RRInterval);
+            Assert.Equal(1000, _heartRate.HeartRateData.AccumulatedHeartBeatEventTime);
+        }
     }
 }

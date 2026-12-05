@@ -120,8 +120,8 @@ namespace AntPlus.UnitTests
             // Act
             _mockAntChannel.Raise(m => m.ChannelResponse += null, _mockAntChannel.Object, mockResponse);
 
-            Assert.Single(_antDevices);
-            Assert.Equal(deviceType, _antDevices[0].GetType());
+            var item = Assert.Single(_antDevices);
+            Assert.Equal(deviceType, item.GetType());
         }
 
         class MockResponse : AntResponse
@@ -149,7 +149,7 @@ namespace AntPlus.UnitTests
                 x => x.Log(
                     LogLevel.Warning,
                     It.IsAny<EventId>(),
-                    It.Is<It.IsAnyType>((v, t) => v.ToString().Contains("Unhandled ANT response.")),
+                    It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("Unhandled ANT response.")),
                     null,
                     It.IsAny<Func<It.IsAnyType, Exception, string>>()),
                 Times.Once);
@@ -170,7 +170,7 @@ namespace AntPlus.UnitTests
                 x => x.Log(
                     LogLevel.Warning,
                     It.IsAny<EventId>(),
-                    It.Is<It.IsAnyType>((v, t) => v.ToString().Contains("Unhandled ANT response.")),
+                    It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("Unhandled ANT response.")),
                     null,
                     It.IsAny<Func<It.IsAnyType, Exception, string>>()),
                 Times.Once);

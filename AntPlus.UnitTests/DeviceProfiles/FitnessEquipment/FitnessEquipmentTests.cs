@@ -278,5 +278,26 @@ namespace AntPlus.UnitTests.DeviceProfiles.FitnessEquipment
             Assert.Equal(fitnessEquipment.MaxTrainerResistance, maxResistance);
             Assert.Equal(fitnessEquipment.TrainingModes, trainingModes);
         }
+        [Fact]
+        public void Parse_GeneralData_InUseWrapsCountersAndPausingStartsNewBaseline()
+        {
+            var equipment = CreateFitnessEquipment();
+            equipment.Parse([16, (byte)FitnessEquipmentType.Treadmill, 255, 254, 0, 0, 70, 0x34]);
+            equipment.Parse([16, (byte)FitnessEquipmentType.Treadmill, 0, 3, 0, 0, 71, 0x34]);
+
+            Assert.Equal(FEState.InUse, equipment.State);
+            Assert.Equal(FitnessEquipmentType.Treadmill, equipment.GeneralData.EquipmentType);
+            Assert.Equal(TimeSpan.FromMilliseconds(250), equipment.GeneralData.ElapsedTime);
+            Assert.Equal(5, equipment.GeneralData.DistanceTraveled);
+            Assert.Equal((byte)71, equipment.GeneralData.InstantaneousHeartRate);
+
+            equipment.Parse([16, (byte)FitnessEquipmentType.Treadmill, 10, 9, 0, 0, 72, 0x24]);
+            equipment.Parse([16, (byte)FitnessEquipmentType.Treadmill, 12, 10, 0, 0, 73, 0x34]);
+
+            Assert.Equal(FEState.InUse, equipment.State);
+            Assert.Equal(TimeSpan.FromMilliseconds(250), equipment.GeneralData.ElapsedTime);
+            Assert.Equal(5, equipment.GeneralData.DistanceTraveled);
+            Assert.Equal((byte)73, equipment.GeneralData.InstantaneousHeartRate);
+        }
     }
 }

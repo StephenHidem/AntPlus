@@ -186,7 +186,7 @@ namespace AntPlus.UnitTests
                 x => x.Log(
                     LogLevel.Warning,
                     It.IsAny<EventId>(),
-                    It.Is<It.IsAnyType>((v, t) => v.ToString().Contains("is not defined in SubPage")),
+                    It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("is not defined in SubPage")),
                     null,
                     It.IsAny<Func<It.IsAnyType, Exception, string>>()),
                 Times.Once);
@@ -223,7 +223,7 @@ namespace AntPlus.UnitTests
                 x => x.Log(
                     LogLevel.Warning,
                     It.IsAny<EventId>(),
-                    It.Is<It.IsAnyType>((v, t) => v.ToString().Contains("Ignoring page type PairedDevices")),
+                    It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("Ignoring page type PairedDevices")),
                     null,
                     It.IsAny<Func<It.IsAnyType, Exception, string>>()),
                 Times.Once);
@@ -309,6 +309,18 @@ namespace AntPlus.UnitTests
 
             // Assert
             Assert.True(result.SequenceEqual(new byte[] { (byte)CommonDataPage.ModeSettingsPage, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, (byte)subSportMode, (byte)sportMode }));
+        }
+
+        [Fact]
+        public void ParseTimeAndDatePage_ProducesUtcTimestamp()
+        {
+            byte[] dataPage = [0x53, 0xFF, 0x0D, 0x1B, 0x11, 0x92, 0x06, 0x09];
+
+            bool parsed = _commonDataPages.ParseCommonDataPage(dataPage);
+
+            Assert.True(parsed);
+            Assert.Equal(new DateTime(2009, 6, 18, 17, 27, 13, DateTimeKind.Utc), _commonDataPages.TimeAndDate);
+            Assert.Equal(DateTimeKind.Utc, _commonDataPages.TimeAndDate.Kind);
         }
     }
 }

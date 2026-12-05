@@ -200,5 +200,19 @@ namespace AntPlus.UnitTests.DeviceProfiles.BicyclePowerTests
             Assert.Equal(MessagingReturnCode.Pass, result);
             Assert.Equal(CalibrationResponse.InProgress, _standardPowerSensor.CalibrationStatus);
         }
+        [Fact]
+        public void Parse_MeasurementOutputData_UpdatesExistingTypeAndPreservesCollectionIdentity()
+        {
+            _standardPowerSensor.Parse([3, 0x21, (byte)MeasurementType.WholeSensorTorque, 0, 0, 0, 10, 0]);
+            MeasurementOutputData first = Assert.Single(_standardPowerSensor.Measurements);
+            Assert.Equal(1, first.NumberOfMeasurementTypes);
+            Assert.Equal(10, first.Measurement);
+
+            _standardPowerSensor.Parse([3, 0x21, (byte)MeasurementType.WholeSensorTorque, 1, 0, 8, 20, 0]);
+
+            Assert.Same(first, Assert.Single(_standardPowerSensor.Measurements));
+            Assert.Equal(1, first.Timestamp);
+            Assert.Equal(40, first.Measurement);
+        }
     }
 }
